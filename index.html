@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitalWatch - IoT Patient Monitoring System</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d9ff;
+            --primary-dark: #00a8cc;
+            --secondary: #ff006e;
+            --success: #00f5a0;
+            --warning: #ffbe0b;
+            --danger: #ff006e;
+            --critical: #ff0000;
+            --bg-dark: #0a0e27;
+            --bg-card: #131829;
+            --bg-elevated: #1a1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --border: #2d3748;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --gradient-danger: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.03;
+            background: 
+                radial-gradient(circle at 20% 50%, var(--primary) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--secondary) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, var(--success) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.03; }
+            50% { opacity: 0.06; }
+        }
+
+        /* Login Screen */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 217, 255, 0.1);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-btn {
+            padding: 1.25rem;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .role-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .role-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            color: var(--text-primary);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Main Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: var(--bg-elevated);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .logout-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--danger);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #cc0055;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Patient Monitor */
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .monitor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .vital-monitor {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .monitor-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .status-dot.disconnected {
+            background: var(--danger);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .vitals-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .vital-reading {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vital-reading::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .vital-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .vital-value {
+            font-size: 3rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 0.25rem;
+        }
+
+        .vital-unit {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .vital-status {
+            margin-top: 0.75rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .vital-status.normal {
+            background: rgba(0, 245, 160, 0.1);
+            color: var(--success);
+        }
+
+        .vital-status.warning {
+            background: rgba(255, 190, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .vital-status.critical {
+            background: rgba(255, 0, 110, 0.1);
+            color: var(--danger);
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.4; }
+        }
+
+        /* Waveform */
+        .waveform-container {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .waveform-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .waveform {
+            width: 100%;
+            height: 120px;
+            background: rgba(0, 217, 255, 0.05);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waveform-line {
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to right,
+                transparent 0px,
+                transparent 10px,
+                rgba(0, 217, 255, 0.1) 10px,
+                rgba(0, 217, 255, 0.1) 11px
+            );
+            animation: scroll 2s linear infinite;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .waveform canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Alert Panel */
+        .alert-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-item {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .alert-item:hover {
+            transform: translateX(4px);
+        }
+
+        .alert-item.critical {
+            border-left-color: var(--danger);
+            background: rgba(255, 0, 110, 0.05);
+        }
+
+        .alert-item.warning {
+            border-left-color: var(--warning);
+            background: rgba(255, 190, 11, 0.05);
+        }
+
+        .alert-item.info {
+            border-left-color: var(--primary);
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        .alert-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-message {
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Device Controls */
+        .device-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .control-btn {
+            padding: 1.25rem;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .control-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .control-btn.emergency {
+            background: var(--gradient-danger);
+            border-color: var(--danger);
+            color: white;
+            font-weight: 700;
+            animation: emergencyPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes emergencyPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 110, 0.7); }
+            50% { box-shadow: 0 0 0 20px rgba(255, 0, 110, 0); }
+        }
+
+        /* Patient List */
+        .patient-list {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .list-header {
+            padding: 1.5rem 2rem;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .search-box {
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            width: 300px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .patient-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .patient-table thead {
+            background: var(--bg-elevated);
+        }
+
+        .patient-table th {
+            padding: 1rem 2rem;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .patient-table td {
+            padding: 1.25rem 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .patient-table tbody tr {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .patient-table tbody tr:hover {
+            background: var(--bg-elevated);
+        }
+
+        .patient-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .patient-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .patient-status.stable {
+            background: rgba(0, 245, 160, 0.1);
+            color: var(--success);
+        }
+
+        .patient-status.monitoring {
+            background: rgba(255, 190, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .patient-status.critical {
+            background: rgba(255, 0, 110, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 0.5rem;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-elevated);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Add Patient Form */
+        .form-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 800px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 1rem;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-secondary {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-elevated);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-nav {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .vitals-display {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .patient-table {
+                font-size: 0.85rem;
+            }
+
+            .patient-table th,
+            .patient-table td {
+                padding: 0.75rem 1rem;
+            }
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .toast-icon.success {
+            background: var(--success);
+        }
+
+        .toast-icon.error {
+            background: var(--danger);
+        }
+
+        .toast-icon.warning {
+            background: var(--warning);
+        }
+
+        .toast-message {
+            flex: 1;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <h1>VitalWatch</h1>
+                <p>IoT Patient Vital Monitoring System</p>
+            </div>
+
+            <div class="role-selector">
+                <button class="role-btn active" data-role="admin">
+                    👨‍💼 Admin
+                </button>
+                <button class="role-btn" data-role="responder">
+                    🚑 Responder
+                </button>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required placeholder="Enter username">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+
+            <div style="margin-top: 1.5rem; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Admin: admin / admin123</p>
+                <p>Responder: responder / resp123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="dashboard">
+        <header class="header">
+            <div class="header-left">
+                <div class="header-logo">VitalWatch</div>
+                <nav class="header-nav">
+                    <button class="nav-btn active" data-view="overview">Overview</button>
+                    <button class="nav-btn" data-view="patients">Patients</button>
+                    <button class="nav-btn" data-view="alerts">Alerts</button>
+                    <button class="nav-btn" data-view="analytics">Analytics</button>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name" id="adminUserName">Admin User</div>
+                    <div class="user-role">System Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overviewSection" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Active Patients</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">👥</div>
+                        </div>
+                        <div class="stat-value" id="activePatients">4</div>
+                        <div class="stat-change positive">↑ 1 from yesterday</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Critical Cases</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #ee0979, #ff6a00);">⚠️</div>
+                        </div>
+                        <div class="stat-value" id="criticalCases">1</div>
+                        <div class="stat-change negative">Immediate attention required</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Connected Devices</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">⌚</div>
+                        </div>
+                        <div class="stat-value" id="connectedDevices">4</div>
+                        <div class="stat-change positive">100% operational</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Response Time</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);">⚡</div>
+                        </div>
+                        <div class="stat-value" id="responseTime">45s</div>
+                        <div class="stat-change positive">↓ 12% faster</div>
+                    </div>
+                </div>
+
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem; font-weight: 700;">Recent Activity</h2>
+                <div class="patient-list">
+                    <div class="list-header">
+                        <div class="list-title">Active Patients</div>
+                        <input type="text" class="search-box" placeholder="Search patients...">
+                    </div>
+                    <table class="patient-table">
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Heart Rate</th>
+                                <th>Status</th>
+                                <th>Last Update</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Patients Section -->
+            <section id="patientsSection" class="view-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.75rem; font-weight: 700;">Patient Records</h2>
+                    <button class="btn-primary" onclick="showAddPatientModal()">+ Add New Patient</button>
+                </div>
+
+                <div class="patient-list">
+                    <div class="list-header">
+                        <div class="list-title">All Patients</div>
+                        <input type="text" class="search-box" placeholder="Search patients..." id="patientSearchBox">
+                    </div>
+                    <table class="patient-table">
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Blood Type</th>
+                                <th>Assigned Responder</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allPatientsTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Alerts Section -->
+            <section id="alertsSection" class="view-section">
+                <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 2rem;">System Alerts & Notifications</h2>
+                
+                <div class="stats-grid" style="margin-bottom: 2rem;">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Critical Alerts</div>
+                            <div class="stat-icon" style="background: var(--gradient-danger);">🚨</div>
+                        </div>
+                        <div class="stat-value" style="color: var(--danger);">3</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Warnings</div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #ffbe0b, #ff8c00);">⚠️</div>
+                        </div>
+                        <div class="stat-value" style="color: var(--warning);">7</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Info</div>
+                            <div class="stat-icon" style="background: var(--gradient-3);">ℹ️</div>
+                        </div>
+                        <div class="stat-value" style="color: var(--primary);">12</div>
+                    </div>
+                </div>
+
+                <div class="alert-panel" id="alertsPanel">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analyticsSection" class="view-section">
+                <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 2rem;">Analytics & Reports</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Total Patients (30 days)</div>
+                            <div class="stat-icon" style="background: var(--gradient-1);">📊</div>
+                        </div>
+                        <div class="stat-value">156</div>
+                        <div class="stat-change positive">↑ 23% from last month</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Emergency Responses</div>
+                            <div class="stat-icon" style="background: var(--gradient-danger);">🚑</div>
+                        </div>
+                        <div class="stat-value">47</div>
+                        <div class="stat-change positive">↓ 8% from last month</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">Lives Saved</div>
+                            <div class="stat-icon" style="background: var(--gradient-success);">❤️</div>
+                        </div>
+                        <div class="stat-value">34</div>
+                        <div class="stat-change positive">Early intervention success</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">System Uptime</div>
+                            <div class="stat-icon" style="background: var(--gradient-3);">⚡</div>
+                        </div>
+                        <div class="stat-value">99.8%</div>
+                        <div class="stat-change positive">Excellent reliability</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;">Monthly Performance</h3>
+                    <p style="color: var(--text-secondary); line-height: 1.8;">
+                        The VitalWatch system has successfully monitored 156 patients over the past 30 days, with an average response time of 45 seconds to critical events. Our early warning system has enabled medical teams to intervene before conditions became life-threatening in 34 cases, demonstrating the system's effectiveness in saving lives.
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Responder Dashboard -->
+    <div id="responderDashboard" class="dashboard">
+        <header class="header">
+            <div class="header-left">
+                <div class="header-logo">VitalWatch</div>
+                <nav class="header-nav">
+                    <button class="nav-btn active" data-view="monitor">Live Monitor</button>
+                    <button class="nav-btn" data-view="history">History</button>
+                </nav>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name" id="responderUserName">Responder User</div>
+                    <div class="user-role">Emergency Responder</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Live Monitor Section -->
+            <section id="monitorSection" class="view-section active">
+                <div class="monitor-grid">
+                    <div class="vital-monitor">
+                        <div class="monitor-header">
+                            <div class="monitor-title">Patient Vital Signs</div>
+                            <div class="connection-status">
+                                <span class="status-dot connected"></span>
+                                <span id="deviceStatus">Device Connected</span>
+                            </div>
+                        </div>
+
+                        <div style="background: var(--bg-elevated); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <div>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Current Patient</div>
+                                    <div style="font-size: 1.5rem; font-weight: 700;" id="currentPatientName">Auggie Manginsay</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Patient ID</div>
+                                    <div class="patient-id" style="font-size: 1.25rem;" id="currentPatientId">P-2024-001</div>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                                <span>Age: <strong id="currentPatientAge">45</strong></span> | 
+                                <span>Gender: <strong id="currentPatientGender">Male</strong></span> | 
+                                <span>Blood Type: <strong id="currentPatientBlood">O+</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="vitals-display">
+                            <div class="vital-reading">
+                                <div class="vital-label">Heart Rate</div>
+                                <div class="vital-value" style="color: var(--danger);" id="heartRate">72</div>
+                                <div class="vital-unit">BPM</div>
+                                <div class="vital-status normal" id="heartRateStatus">Normal</div>
+                            </div>
+
+                            <div class="vital-reading">
+                                <div class="vital-label">Blood Oxygen</div>
+                                <div class="vital-value" style="color: var(--primary);" id="spo2">98</div>
+                                <div class="vital-unit">%</div>
+                                <div class="vital-status normal" id="spo2Status">Normal</div>
+                            </div>
+
+                            <div class="vital-reading">
+                                <div class="vital-label">Temperature</div>
+                                <div class="vital-value" style="color: var(--warning);" id="temp">36.8</div>
+                                <div class="vital-unit">°C</div>
+                                <div class="vital-status normal" id="tempStatus">Normal</div>
+                            </div>
+
+                            <div class="vital-reading">
+                                <div class="vital-label">Blood Pressure</div>
+                                <div class="vital-value" style="color: var(--success); font-size: 2rem;" id="bp">120/80</div>
+                                <div class="vital-unit">mmHg</div>
+                                <div class="vital-status normal" id="bpStatus">Normal</div>
+                            </div>
+                        </div>
+
+                        <div class="waveform-container">
+                            <div class="waveform-label">ECG Waveform</div>
+                            <div class="waveform">
+                                <div class="waveform-line"></div>
+                                <canvas id="ecgCanvas"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="device-controls">
+                            <button class="control-btn active" id="monitorBtn">
+                                📊 Monitoring Active
+                            </button>
+                            <button class="control-btn" onclick="toggleAlerts()">
+                                🔔 Alerts Enabled
+                            </button>
+                            <button class="control-btn emergency" onclick="triggerEmergency()">
+                                🚨 EMERGENCY ALERT
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert-panel">
+                        <div class="panel-title">Live Updates</div>
+                        <div id="responderAlerts">
+                            <div class="alert-item info">
+                                <div class="alert-time">2 minutes ago</div>
+                                <div class="alert-message">Device successfully connected to patient</div>
+                            </div>
+                            <div class="alert-item info">
+                                <div class="alert-time">5 minutes ago</div>
+                                <div class="alert-message">Vital signs monitoring started</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section id="historySection" class="view-section">
+                <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 2rem;">Patient History</h2>
+                
+                <div class="patient-list">
+                    <table class="patient-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Incident Type</th>
+                                <th>Duration</th>
+                                <th>Outcome</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add New Patient</div>
+                <button class="close-modal" onclick="closeAddPatientModal()">×</button>
+            </div>
+            <form id="addPatientForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" required placeholder="Auggie">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" required placeholder="Manginsay">
+                    </div>
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" required placeholder="45">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select required>
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Blood Type</label>
+                        <select required>
+                            <option value="">Select</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned Responder</label>
+                        <input type="text" required placeholder="Responder Name">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Medical History / Notes</label>
+                    <textarea placeholder="Enter any relevant medical history or notes..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeAddPatientModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-icon"></div>
+        <div class="toast-message"></div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let currentRole = null;
+        let monitoringInterval = null;
+        let ecgInterval = null;
+
+        // Sample patient data
+        let patients = [
+            { id: 'P-2024-001', name: 'Auggie Manginsay', age: 45, gender: 'Male', bloodType: 'O+', responder: 'Responder A', status: 'stable', heartRate: 72, lastUpdate: '2 min ago' },
+            { id: 'P-2024-002', name: 'Kristine Lopez', age: 32, gender: 'Female', bloodType: 'A+', responder: 'Responder B', status: 'monitoring', heartRate: 88, lastUpdate: '5 min ago' },
+            { id: 'P-2024-003', name: 'Roland Magdura', age: 58, gender: 'Male', bloodType: 'B+', responder: 'Responder C', status: 'critical', heartRate: 142, lastUpdate: 'Just now' },
+            { id: 'P-2024-004', name: 'Clint Tambacan', age: 41, gender: 'Male', bloodType: 'AB+', responder: 'Responder A', status: 'stable', heartRate: 68, lastUpdate: '8 min ago' }
+        ];
+
+        let alerts = [
+            { type: 'critical', time: '2 min ago', message: 'Patient P-2024-003 (Roland Magdura) - Heart rate critically high: 142 BPM' },
+            { type: 'warning', time: '8 min ago', message: 'Patient P-2024-002 (Kristine Lopez) - Elevated heart rate detected: 88 BPM' },
+            { type: 'info', time: '15 min ago', message: 'Patient P-2024-001 (Auggie Manginsay) - Vitals stable, routine monitoring' },
+            { type: 'info', time: '18 min ago', message: 'Patient P-2024-004 (Clint Tambacan) - Device successfully connected' },
+            { type: 'warning', time: '22 min ago', message: 'Patient P-2024-002 (Kristine Lopez) - Temperature slightly elevated: 37.8°C' },
+            { type: 'info', time: '25 min ago', message: 'Device successfully calibrated for Patient P-2024-001 (Auggie Manginsay)' }
+        ];
+
+        let history = [
+            { date: '2024-02-03', patientId: 'P-2024-001', name: 'Auggie Manginsay', type: 'Emergency Response', duration: '45 min', outcome: 'Stabilized' },
+            { date: '2024-02-02', patientId: 'P-2024-003', name: 'Roland Magdura', type: 'Critical Care', duration: '2 hr 15 min', outcome: 'Transferred to ICU' },
+            { date: '2024-02-02', patientId: 'P-2024-004', name: 'Clint Tambacan', type: 'Routine Check', duration: '20 min', outcome: 'No issues' },
+            { date: '2024-02-01', patientId: 'P-2024-002', name: 'Kristine Lopez', type: 'Emergency Response', duration: '1 hr 30 min', outcome: 'Stabilized' }
+        ];
+
+        // Login functionality
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.querySelector('.role-btn.active').dataset.role;
+
+            // Simple authentication (in production, this would be server-side)
+            if ((role === 'admin' && username === 'admin' && password === 'admin123') ||
+                (role === 'responder' && username === 'responder' && password === 'resp123')) {
+                
+                currentUser = username;
+                currentRole = role;
+                
+                document.getElementById('loginScreen').style.display = 'none';
+                
+                if (role === 'admin') {
+                    document.getElementById('adminDashboard').classList.add('active');
+                    document.getElementById('adminUserName').textContent = username;
+                    initializeAdminDashboard();
+                } else {
+                    document.getElementById('responderDashboard').classList.add('active');
+                    document.getElementById('responderUserName').textContent = username;
+                    initializeResponderDashboard();
+                }
+                
+                showToast('Login successful!', 'success');
+            } else {
+                showToast('Invalid credentials!', 'error');
+            }
+        });
+
+        function logout() {
+            currentUser = null;
+            currentRole = null;
+            
+            if (monitoringInterval) clearInterval(monitoringInterval);
+            if (ecgInterval) clearInterval(ecgInterval);
+            
+            document.getElementById('adminDashboard').classList.remove('active');
+            document.getElementById('responderDashboard').classList.remove('active');
+            document.getElementById('loginScreen').style.display = 'flex';
+            
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            showToast('Logged out successfully', 'success');
+        }
+
+        // Initialize Admin Dashboard
+        function initializeAdminDashboard() {
+            renderPatientTable();
+            renderAllPatientsTable();
+            renderAlerts();
+            
+            // Setup navigation
+            document.querySelectorAll('#adminDashboard .nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#adminDashboard .nav-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('#adminDashboard .view-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    const viewId = this.dataset.view + 'Section';
+                    document.getElementById(viewId).classList.add('active');
+                });
+            });
+        }
+
+        function renderPatientTable() {
+            const tbody = document.getElementById('patientTableBody');
+            tbody.innerHTML = patients.map(patient => `
+                <tr>
+                    <td><span class="patient-id">${patient.id}</span></td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.heartRate} BPM</td>
+                    <td><span class="patient-status ${patient.status}">${patient.status}</span></td>
+                    <td>${patient.lastUpdate}</td>
+                    <td>
+                        <button class="action-btn" onclick="viewPatient('${patient.id}')">View</button>
+                        <button class="action-btn" onclick="editPatient('${patient.id}')">Edit</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAllPatientsTable() {
+            const tbody = document.getElementById('allPatientsTableBody');
+            tbody.innerHTML = patients.map(patient => `
+                <tr>
+                    <td><span class="patient-id">${patient.id}</span></td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.bloodType}</td>
+                    <td>${patient.responder}</td>
+                    <td><span class="patient-status ${patient.status}">${patient.status}</span></td>
+                    <td>
+                        <button class="action-btn" onclick="viewPatient('${patient.id}')">View</button>
+                        <button class="action-btn" onclick="editPatient('${patient.id}')">Edit</button>
+                        <button class="action-btn" onclick="deletePatient('${patient.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderAlerts() {
+            const panel = document.getElementById('alertsPanel');
+            panel.innerHTML = alerts.map(alert => `
+                <div class="alert-item ${alert.type}">
+                    <div class="alert-time">${alert.time}</div>
+                    <div class="alert-message">${alert.message}</div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize Responder Dashboard
+        function initializeResponderDashboard() {
+            startVitalMonitoring();
+            startECGAnimation();
+            renderHistory();
+            
+            // Setup navigation
+            document.querySelectorAll('#responderDashboard .nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#responderDashboard .nav-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('#responderDashboard .view-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    const viewId = this.dataset.view + 'Section';
+                    document.getElementById(viewId).classList.add('active');
+                });
+            });
+        }
+
+        function startVitalMonitoring() {
+            // Simulate real-time vital sign updates
+            monitoringInterval = setInterval(() => {
+                // Heart Rate (60-100 normal, >100 warning, >120 critical)
+                const heartRate = Math.floor(Math.random() * 40) + 65;
+                document.getElementById('heartRate').textContent = heartRate;
+                updateVitalStatus('heartRate', heartRate, 60, 100, 120);
+                
+                // SpO2 (95-100 normal, 90-94 warning, <90 critical)
+                const spo2 = Math.floor(Math.random() * 10) + 92;
+                document.getElementById('spo2').textContent = spo2;
+                updateVitalStatus('spo2', spo2, 95, 101, 90, true);
+                
+                // Temperature (36.1-37.2 normal, 37.3-38 warning, >38 critical)
+                const temp = (Math.random() * 2 + 36).toFixed(1);
+                document.getElementById('temp').textContent = temp;
+                updateVitalStatus('temp', parseFloat(temp), 36.1, 37.2, 38);
+                
+                // Blood Pressure
+                const systolic = Math.floor(Math.random() * 30) + 110;
+                const diastolic = Math.floor(Math.random() * 20) + 70;
+                document.getElementById('bp').textContent = `${systolic}/${diastolic}`;
+                updateBPStatus(systolic, diastolic);
+            }, 2000);
+        }
+
+        function updateVitalStatus(vitalId, value, normalMin, normalMax, criticalThreshold, inverse = false) {
+            const statusElement = document.getElementById(vitalId + 'Status');
+            
+            if (inverse) {
+                if (value >= normalMin) {
+                    statusElement.className = 'vital-status normal';
+                    statusElement.textContent = 'Normal';
+                } else if (value >= criticalThreshold) {
+                    statusElement.className = 'vital-status warning';
+                    statusElement.textContent = 'Warning';
+                } else {
+                    statusElement.className = 'vital-status critical';
+                    statusElement.textContent = 'Critical';
+                }
+            } else {
+                if (value >= normalMin && value <= normalMax) {
+                    statusElement.className = 'vital-status normal';
+                    statusElement.textContent = 'Normal';
+                } else if (value > normalMax && value <= criticalThreshold) {
+                    statusElement.className = 'vital-status warning';
+                    statusElement.textContent = 'Warning';
+                } else {
+                    statusElement.className = 'vital-status critical';
+                    statusElement.textContent = 'Critical';
+                }
+            }
+        }
+
+        function updateBPStatus(systolic, diastolic) {
+            const statusElement = document.getElementById('bpStatus');
+            
+            if (systolic >= 90 && systolic <= 120 && diastolic >= 60 && diastolic <= 80) {
+                statusElement.className = 'vital-status normal';
+                statusElement.textContent = 'Normal';
+            } else if (systolic <= 140 && diastolic <= 90) {
+                statusElement.className = 'vital-status warning';
+                statusElement.textContent = 'Elevated';
+            } else {
+                statusElement.className = 'vital-status critical';
+                statusElement.textContent = 'Critical';
+            }
+        }
+
+        function startECGAnimation() {
+            const canvas = document.getElementById('ecgCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            let x = 0;
+            const ecgPattern = [0, 5, 30, 60, 40, 0, -10, 0];
+            let patternIndex = 0;
+            
+            ecgInterval = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = '#00d9ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                
+                const centerY = canvas.height / 2;
+                const scale = canvas.height / 100;
+                
+                for (let i = 0; i < canvas.width; i++) {
+                    const y = centerY - (ecgPattern[patternIndex % ecgPattern.length] * scale);
+                    
+                    if (i === 0) {
+                        ctx.moveTo(i, y);
+                    } else {
+                        ctx.lineTo(i, y);
+                    }
+                    
+                    if (i % 5 === 0) patternIndex++;
+                }
+                
+                ctx.stroke();
+                patternIndex++;
+            }, 50);
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = history.map(record => `
+                <tr>
+                    <td>${record.date}</td>
+                    <td><span class="patient-id">${record.patientId}</span></td>
+                    <td>${record.name}</td>
+                    <td>${record.type}</td>
+                    <td>${record.duration}</td>
+                    <td>${record.outcome}</td>
+                    <td>
+                        <button class="action-btn">View Report</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Modal Functions
+        function showAddPatientModal() {
+            document.getElementById('addPatientModal').classList.add('active');
+        }
+
+        function closeAddPatientModal() {
+            document.getElementById('addPatientModal').classList.remove('active');
+        }
+
+        document.getElementById('addPatientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // In production, this would send data to the server
+            showToast('Patient added successfully!', 'success');
+            closeAddPatientModal();
+            
+            // Reset form
+            this.reset();
+        });
+
+        // Patient Actions
+        function viewPatient(id) {
+            showToast(`Viewing patient ${id}`, 'success');
+        }
+
+        function editPatient(id) {
+            showToast(`Editing patient ${id}`, 'success');
+        }
+
+        function deletePatient(id) {
+            if (confirm('Are you sure you want to delete this patient record?')) {
+                patients = patients.filter(p => p.id !== id);
+                renderPatientTable();
+                renderAllPatientsTable();
+                showToast('Patient record deleted', 'success');
+            }
+        }
+
+        // Responder Functions
+        function toggleAlerts() {
+            showToast('Alert settings toggled', 'success');
+        }
+
+        function triggerEmergency() {
+            if (confirm('⚠️ EMERGENCY ALERT\n\nAre you sure you want to trigger an emergency alert? This will notify all medical personnel immediately.')) {
+                showToast('🚨 EMERGENCY ALERT SENT! Medical team notified.', 'error');
+                
+                // Add to alerts
+                const newAlert = {
+                    type: 'critical',
+                    time: 'Just now',
+                    message: '🚨 EMERGENCY ALERT TRIGGERED by responder - Immediate medical assistance requested'
+                };
+                
+                const alertsDiv = document.getElementById('responderAlerts');
+                const alertHtml = `
+                    <div class="alert-item critical">
+                        <div class="alert-time">${newAlert.time}</div>
+                        <div class="alert-message">${newAlert.message}</div>
+                    </div>
+                `;
+                alertsDiv.insertAdjacentHTML('afterbegin', alertHtml);
+            }
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('.toast-icon');
+            const messageEl = toast.querySelector('.toast-message');
+            
+            icon.className = `toast-icon ${type}`;
+            messageEl.textContent = message;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Search functionality
+        document.getElementById('patientSearchBox')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#allPatientsTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
